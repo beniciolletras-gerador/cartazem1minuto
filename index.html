@@ -1,0 +1,679 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Cartazes Benicio Amaral - PANFLETO 15 - 3x5</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+#appContainer { display: none; }
+#loginScreen { width: min(420px, 100%); background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.14); display:block; }
+#loginScreen h1 { font-size: 23px; color: #222; margin-bottom: 8px; text-align:center; }
+#loginScreen p { color: #666; font-size: 14px; margin-bottom: 18px; text-align:center; }
+#loginScreen label { display:block; font-weight:600; font-size:14px; margin:18px 0 5px; }
+#loginScreen input { width:100%; padding:12px; border:1px solid #ccc; border-radius:6px; font-size:16px; display:block; background:white; }
+.auth-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.auth-actions button, #logoutButton { border:0; border-radius:6px; padding:11px 14px; cursor:pointer; font-weight:700; background:#e31b23; color:white; }
+.auth-actions button.secondary { background:#555; }
+#googleButton { width:100%; background:white !important; color:#333 !important; border:1px solid #ccc !important; border-radius:6px; padding:12px 14px; cursor:pointer; font-weight:700; margin-top:8px; font-size:15px; }
+#authMessage { min-height:20px; margin-top:12px; font-size:13px; color:#b51218; }
+#userBar { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+#contadorDias { background:#eaf6ff; border:1px solid #009EE3; padding:6px 12px; border-radius:20px; font-size:13px; font-weight:bold; color:#0077b6; }
+#btnRenovar { background:#FF9F00; color:white; border:0; border-radius:20px; padding:7px 14px; font-size:13px; font-weight:bold; cursor:pointer; }
+#btnSuporte { background:#25D366; color:white; border:0; border-radius:6px; padding:11px 14px; cursor:pointer; font-weight:700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; flex-direction: column; gap: 20px; }
+.container { display: flex; gap: 30px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.1); max-width: 1100px; width: 100%; }
+.controls { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.input-group { display: flex; flex-direction: column; gap: 5px; }
+.input-group label { font-weight: bold; font-size: 14px; color: #555; }
+.input-group input, .input-group select { padding: 11px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; width: 100%; }
+.btn-porc-toggle { background:#fff; color:#e31b23; border:2px dashed #e31b23; padding:11px; font-size:14px; font-weight:bold; border-radius:6px; cursor:pointer; width:100%; text-align:left; }
+.btn-porc-toggle.ativo { background:#e31b23; color:yellow; border-style:solid; }
+.porc-menu { display:none; background:#fff8e1; border:1px solid #FF9F00; border-radius:8px; padding:12px; gap:8px; flex-direction:column; }
+.porc-menu.aberto { display:flex; }
+.porc-menu label { font-weight:bold; font-size:13px; color:#555; }
+.porc-menu input { padding:11px; border:1px solid #ccc; border-radius:6px; font-size:16px; width:100%; }
+.btn-imprimir { background: #e31b23; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+.btn-fatiar { background: #2980b9; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+.btn-print-fatias { background: #27ae60; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+.btn-etiqueta { background: #FF9F00; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+.btn-salvar { background:#8e44ad; color:white; border:0; padding:14px; font-size:16px; font-weight:bold; border-radius:6px; cursor:pointer; }
+.galeria-box { background:#f8f0ff; border:1px solid #d2b4de; border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+.galeria-item { border:1px solid #ddd; border-radius:8px; padding:10px; background:white; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+#campoAtivoInfo { font-size:13px; color:#555; text-align:center; font-weight:bold; }
+.preview-container { flex: 1; display: flex; justify-content: center; align-items: center; background: #e9ecef; padding: 20px; border-radius: 8px; overflow: hidden; }
+.cartaz { width: 340px; height: 480px; background: #fceea7; border: 5px solid #d9534f; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,.2); }
+.faixa-topo { width: 100%; background: #e31b23; padding: 9px 0; text-align: center; border-bottom: 4px solid #b51218; min-height: 71px; display:flex; justify-content:center; align-items:center; flex: 0 0 auto; }
+.faixa-topo h1 { font-family: 'Anton', sans-serif; color: yellow; font-size: 52px; letter-spacing: 5px; text-transform: uppercase; line-height: 1; word-break: break-word; }
+.produto-container { width: 100%; padding: 4px 8px; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 0; overflow: hidden; }
+.produto-container h2 { font-family: 'Anton', sans-serif; color: #1a1a1a; font-size: 60px; line-height: 1.05; text-transform: uppercase; word-break: break-word; }
+.preco-container { width: 100%; text-align: center; padding-bottom: 32px; padding-top: 6px; position: relative; display: flex; justify-content: center; align-items: flex-start; margin-top: 0; flex: 0 0 auto; }
+.rs-preco { font-family: 'Anton', sans-serif; color: #e31b23; font-size: 38px; line-height: 1; font-weight: bold; margin-top: 58px; margin-right: 6px; }
+.parte-inteira { font-family: 'Anton', sans-serif; color: #e31b23; font-size: 161px; line-height: .8; font-weight: bold; }
+.parte-decimal-grupo { display: flex; flex-direction: column; align-items: center; margin-left: 6px; }
+.virgula-centavos-linha { display: flex; align-items: flex-start; }
+.virgula { font-family: 'Anton', sans-serif; color: #e31b23; font-size: 68px; line-height: .8; margin-right: 2px; font-weight: bold; }
+.centavos { font-family: 'Anton', sans-serif; color: #e31b23; font-size: 62px; line-height: 1; margin-top: 5px; font-weight: bold; }
+.traco-centavos { width: 100%; height: 6px; background: #e31b23; margin-top: 3px; border-radius: 2px; }
+.unidade { position: absolute; bottom: 6px; right: 30px; font-family: 'Anton', sans-serif; color: #2c3e50; font-size: 32px; text-transform: uppercase; }
+.preco-porcentagem { display:none; width:100%; justify-content:center; align-items:flex-start; }
+.preco-porcentagem .porc-numero { font-family:'Anton',sans-serif; color:#e31b23; font-size:161px; line-height:.8; font-weight: bold; }
+.preco-porcentagem .porc-simbolo { font-family:'Anton',sans-serif; color:#e31b23; font-size:80px; line-height:1; margin-top:10px; margin-left:4px; font-weight: bold; }
+.fatias-section { max-width: 1100px; width: 100%; background: white; padding: 22px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+.fatiador-info { background:#eaf6ff; padding:12px; border-radius:8px; font-weight:bold; margin-bottom:12px; text-align:center; }
+.fatias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.fatia { border: 1px solid #ddd; position: relative; background: white; border-radius: 8px; overflow: hidden; }
+.fatia img { width: 100%; display: block; }
+.fatia-label { position: absolute; top: 8px; left: 8px; background: #111; color: white; font-size: 11px; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+.fatia-actions { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; }
+.fatia-actions button { font-size: 11px; padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; background: white; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+#telaPagamento { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:9999; overflow:auto; padding:20px; }
+#telaPagamento.aberto { display:flex; justify-content:center; align-items:flex-start; }
+.pag-box { background:white; width:min(420px,100%); margin:20px auto; padding:22px; border-radius:14px; text-align:center; }
+.pag-plano { border:2px solid #009EE3; border-radius:12px; padding:15px; margin-bottom:12px; }
+.pag-plano.promo { border-color:#FF9F00; }
+.pag-preco { font-size:28px; font-weight:bold; margin:5px 0; }
+.pag-btn { display:block; background:#009EE3; color:white; padding:13px; border-radius:8px; font-weight:bold; text-decoration:none; margin-top:10px; }
+.pag-plano.promo .pag-btn { background:#FF9F00; }
+#menuEtiqueta { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:9998; overflow:auto; padding:20px; }
+#menuEtiqueta.aberto { display:flex; justify-content:center; align-items:flex-start; }
+.etiqueta-box { background:white; width:min(440px,100%); margin:20px auto; padding:22px; border-radius:14px; }
+.etiqueta-box label { display:block; font-weight:bold; font-size:14px; margin:12px 0 5px; }
+.etiqueta-box input { width:100%; padding:11px; border:1px solid #ccc; border-radius:6px; font-size:16px; margin-bottom:6px; }
+#folhaEtiquetas { display:none; max-width:1100px; width:100%; background:white; padding:22px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.1); }
+#folhaEtiquetas.aberto { display:block; }
+.folha-a4-etiqueta { width:210mm; height:297mm; min-height:297mm; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; background:white; border:1px solid #ddd; }
+.quad-etiqueta { border:1.5px 
+ #999; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:10px; background:#fceea7; overflow:hidden; position:relative; }
+.quad-etiqueta .e-topo { background:#e31b23; color:yellow; font-family:'Anton',sans-serif; font-size:26px; letter-spacing:3px; padding:7px 16px; border-radius:4px; text-transform:uppercase; margin-bottom:32px; }
+.quad-etiqueta .e-nome { font-family:'Anton',sans-serif; font-size:50px; line-height:1; text-transform:uppercase; color:#1a1a1a; word-break:break-word; }
+.quad-etiqueta .e-preco { font-family:'Anton',sans-serif; font-size:84px; color:#e31b23; line-height:1; margin-top:32px; display:flex; align-items:flex-start; justify-content:center; gap:4px; }
+.quad-etiqueta .e-rs { font-family:'Anton',sans-serif; font-size:14px; line-height:1; color:#e31b23; margin-top:8px; flex-shrink:0; }
+.quad-etiqueta .e-unidade { font-family:'Anton',sans-serif; font-size:22px; color:#2c3e50; }
+.container { padding: 12px !important; gap: 15px !important; align-items: flex-start; }
+.controls { gap: 7px !important; }
+.controls h2 { font-size: 18px !important; }
+.input-group { gap: 2px !important; }
+.input-group label { font-size: 12px !important; }
+.input-group input, .input-group select { padding: 7px 10px !important; font-size: 14px !important; }
+.btn-imprimir, .btn-fatiar, .btn-print-fatias, .btn-etiqueta, .btn-salvar { padding: 9px !important; font-size: 14px !important; }
+.btn-porc-toggle { padding: 7px !important; font-size: 13px !important; }
+.porc-menu { padding: 8px !important; gap: 5px !important; }
+.porc-menu input { padding: 7px !important; }
+.galeria-box { padding: 8px !important; gap: 5px !important; }
+.galeria-item { padding: 6px !important; }
+#campoAtivoInfo { font-size: 11px !important; }
+.linha-3-celulas { background:#f8f9fa; border:1px solid #ddd; border-radius:8px; padding:8px; display:flex; flex-direction:row; gap:7px; overflow:hidden; }
+.celula { background:white; border:1px solid #eee; border-radius:6px; padding:8px; flex:1; display:flex; flex-direction:column; justify-content:center; min-width:0; }
+.celula-preco { flex:0.9; padding:4px; }
+.celula-preco input { font-size: 15px !important; font-weight: bold; padding: 8px 4px !important; letter-spacing: 0; min-width: 0; width: 100%; }
+.celula-kg { flex:0.75; }
+.celula-controle { background:#fff8e1; border:1px solid #FF9F00; flex:1.6; min-width:0; }
+.celula label { font-weight:bold; font-size:12px; color:#555; }
+.celula input { width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px; margin-top:3px; }
+.celula-controle .botoes-linha { display:flex; gap:5px; margin-top:5px; flex-wrap:wrap; }
+.celula-controle .botoes-linha button { flex:1 1 30%; min-width:0; border:0; border-radius:6px; padding:7px 2px !important; font-size:11px !important; font-weight:bold; cursor:pointer; white-space:normal; line-height:1.2; }
+@media (max-width: 700px){ .linha-3-celulas { flex-direction:column; } .celula-preco { flex:1; } }
+@media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }
+#folhaPanfleto{ display:none; max-width:1100px; width:100%; background:white; padding:22px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.1); }
+#folhaPanfleto.aberto{ display:block; }
+.folha-a4-panfleto{ width:210mm; height:297mm; min-height:297mm; margin:0 auto; background:white; border:1px solid #ddd; display:flex; flex-direction:column; }
+.panf-topo{ background:#e31b23; color:yellow; font-family:'Anton',sans-serif; text-align:center; padding:8px 12px; font-size:52px; letter-spacing:3px; text-transform:uppercase; display:flex; align-items:center; justify-content:center; gap:14px; flex-shrink:0; }
+.panf-logo{ max-height:90px; max-width:230px; object-fit:contain; background:white; border-radius:8px; padding:4px; display:none; }
+.panf-grid{ flex:1; display:grid; grid-template-columns:1fr 1fr 1fr; grid-template-rows:repeat(5,1fr); gap:0; min-height:0; }
+.panf-item{ border:1mm solid #000; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px; background:#fceea7; overflow:hidden; }
+.panf-item img{ max-width:90%; max-height:55px; object-fit:contain; border-radius:6px; }
+.panf-nome{ font-family:'Anton',sans-serif; font-size:17px; line-height:1; text-transform:uppercase; margin:4px 0 2px; word-break:break-word; }
+.panf-preco{ font-family:'Anton',sans-serif; font-size:30px; color:#e31b23; line-height:1; }
+.panf-unidade{ font-family:'Anton',sans-serif; font-size:12px; color:#2c3e50; }
+.panf-rodape{ background:#111; color:white; font-family:'Segoe UI',sans-serif; text-align:center; padding:6px 10px; font-size:15px; font-weight:bold; min-height:28px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.panf-controles{ background:#fff8e1; border:1px solid #FF9F00; border-radius:8px; padding:10px; display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:12px; }
+.panf-controles button{ border:0; border-radius:6px; padding:10px 12px; font-weight:bold; cursor:pointer; font-size:13px; }
+#menuPanfleto{ display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.65); z-index:9998; overflow:auto; padding:20px; }
+#menuPanfleto.aberto{ display:flex; justify-content:center; align-items:flex-start; }
+</style>
+</head>
+<body>
+<div id="capa" onclick="entrarCapa()" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999; cursor:pointer; background:#000;">
+  <img src="capa.jpg" style="width:100%; height:100%; object-fit:cover;">
+  <div style="position:absolute; bottom:20px; left:0; width:100%; text-align:center; color:white; font-family:Arial; font-weight:bold; font-size:20px; text-shadow:2px 2px 5px black;">👆 CLIQUE PARA ENTRAR 👆</div>
+</div>
+<div id="loginScreen">
+  <div style="background:#c1121f; color:white; padding:10px; border-radius:10px; text-align:center; margin-bottom:14px;">
+    <div style="font-size:18px; font-weight:900;">🎄 PROMOÇÃO DE NATAL 🎄</div>
+    <div style="font-size:13px;">30 dias por só R$ 19,90 - 90 dias por só R$ 54,90</div>
+  </div>
+  <h1>Gerador de Cartazes<br>Benicio Amaral</h1>
+  <p>Entre com seu e-mail e senha ou crie sua conta.</p>
+  <form id="loginForm" autocomplete="off" method="post" action="javascript:void(0);">
+    <input type="text" name="prevent_autofill_username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+    <input type="password" name="prevent_autofill_password" autocomplete="new-password" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+    <label for="authEmail">E-mail</label>
+    <input id="authEmail" type="text" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="seu@email.com" readonly onfocus="this.removeAttribute('readonly');">
+    <label for="authPassword">Senha</label>
+    <input id="authPassword" type="password" autocomplete="off" placeholder="Sua senha" readonly onfocus="this.removeAttribute('readonly');">
+  </form>
+  <div class="auth-actions">
+    <button id="loginButton" type="button">ENTRAR</button>
+    <button id="registerButton" class="secondary" type="button">CADASTRAR</button>
+    <button id="resetButton" class="secondary" type="button">RECUPERAR SENHA</button>
+  </div>
+  <button id="googleButton" type="button">G - ENTRAR COM GOOGLE</button>
+  <div style="text-align:center;font-size:12px;color:#888;margin-top:8px;">ou entre com sua conta do Google</div>
+  <div id="authMessage"></div>
+</div>
+<div class="container" id="appContainer">
+    <div class="controls">
+        <div id="userBar">
+          <h2>Gerador de Cartaz</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span id="contadorDias">Carregando...</span>
+            <button id="btnRenovar" type="button" onclick="abrirPagamento()">RENOVAR</button>
+            <button id="logoutButton" type="button">SAIR</button>
+            <button id="btnSuporte" type="button">SUPORTE</button>
+          </div>
+        </div>
+        <div class="input-group"><label>Tamanho do papel:</label><select id="tamanhoPapel"><option value="A1">A1 - 8 folhas A4</option><option value="A2" selected>A2 - 4 folhas A4</option><option value="A3">A3 - 2 folhas A4</option><option value="A4">A4 - 1 folha</option><option value="A4-ETIQUETAS">A4 dividida em 4 partes - Etiquetas</option><option value="PANFLETO">PANFLETO SUPERMERCADO - 15 produtos - 3x5</option></select></div>
+        <div class="input-group">
+          <label>Texto do topo:</label>
+          <input type="text" id="txtTopo" autocomplete="off" placeholder="Ex: OFERTA">
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button type="button" onclick="document.getElementById('imgTopo').click()" style="flex:1; background:#555; color:white; border:0; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer;">🖼️ CARREGAR IMAGEM NO TOPO</button>
+            <button type="button" onclick="removerImgTopo()" style="background:#e31b23; color:white; border:0; padding:10px 14px; border-radius:6px; font-weight:bold; cursor:pointer;">X</button>
+          </div>
+          <input type="file" id="imgTopo" accept="image/*" style="display:none">
+          <p style="font-size:12px; color:#666;">Se carregar imagem, ela aparece no lugar do texto OFERTA.</p>
+        </div>
+        <button class="btn-porc-toggle" id="btnTogglePorc" type="button">+ USAR PORCENTAGEM %</button>
+        <div class="porc-menu" id="porcMenu">
+          <label>Digite o valor da porcentagem:</label>
+          <input type="text" id="txtPorcentagem" placeholder="Ex: 5" autocomplete="off" inputmode="numeric">
+          <button type="button" onclick="removerPorcentagem()" style="background:#555;color:white;border:0;padding:10px;border-radius:6px;cursor:pointer;font-weight:bold;">VOLTAR PARA PREÇO NORMAL</button>
+        </div>
+        <div class="input-group">
+          <label>Nome do produto:</label>
+          <input type="text" id="txtProduto" autocomplete="off">
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button type="button" onclick="document.getElementById('imgProduto').click()" style="flex:1; background:#2980b9; color:white; border:0; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer;">📸 CARREGAR FOTO DO PRODUTO</button>
+            <button type="button" onclick="removerImgProduto()" style="background:#e31b23; color:white; border:0; padding:10px 14px; border-radius:6px; font-weight:bold; cursor:pointer;">X</button>
+          </div>
+          <input type="file" id="imgProduto" accept="image/*" style="display:none">
+        </div>
+        <div class="linha-3-celulas" id="grupoPreco">
+          <div class="celula celula-preco"><label>Preço:</label><input type="text" id="txtPreco" value="19,99" autocomplete="off"></div>
+          <div class="celula celula-kg"><label>Unidade / KG:</label><input type="text" id="txtUnidade" value="KG" autocomplete="off"></div>
+          <div class="celula celula-controle">
+            <div id="campoAtivoInfo">Campo: PRODUTO - clique no campo ou na foto para trocar</div>
+            <div class="botoes-linha">
+              <button type="button" onclick="mudarFonte(-2)" style="background:#555; color:white;">A- DIMINUIR</button>
+              <button type="button" onclick="mudarFonte(2)" style="background:#25D366; color:white;">A+ AUMENTAR</button>
+              <button type="button" onclick="resetarFonte()" style="background:white; border:1px solid #ccc !important;">VOLTAR NORMAL</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-imprimir" onclick="imprimirCartaz()">IMPRIMIR / SALVAR EM PDF</button>
+        <button class="btn-salvar" onclick="salvarCartazAtual()">⭐ SALVAR ESTE CARTAZ</button>
+        <button class="btn-fatiar" onclick="gerarFatias()">FATIAR AUTOMATICO</button>
+        <button class="btn-etiqueta" onclick="abrirMenuEtiqueta()">ETIQUETA - A4 EM 4 PARTES</button>
+        <button class="btn-etiqueta" onclick="abrirMenuPanfleto()" style="background:#27ae60;">🛒 PANFLETO - 15 PRODUTOS - 3x5</button>
+        <button class="btn-print-fatias" id="btnPrintFatias" style="display:none" onclick="imprimirFatias()">IMPRIMIR FATIADAS</button>
+        <button type="button" onclick="testarCartaz()" style="background:#555;color:white;border:0;padding:12px;border-radius:6px;cursor:pointer;font-weight:bold;">TESTAR: PREENCHER EXEMPLO</button>
+        <div class="galeria-box">
+          <h3 style="font-size:16px;">⭐ MEUS CARTAZES SALVOS</h3>
+          <p style="font-size:12px;color:#666;margin:0;">Salvou uma vez, usa quantas vezes quiser. É só clicar em USAR.</p>
+          <div id="listaCartazes" style="display:flex;flex-direction:column;gap:8px;"><p style="font-size:13px;color:#888;">Nenhum cartaz salvo ainda.</p></div>
+        </div>
+    </div>
+    <div class="preview-container">
+        <div class="cartaz" id="cartazVisual">
+            <div class="faixa-topo">
+              <h1 id="viewTopo" onclick="selecionarCampo('topo')" style="cursor:pointer;"></h1>
+              <img id="viewTopoImg" onclick="selecionarCampo('topoImg')" style="display:none; max-height:60px; max-width:95%; object-fit:contain; cursor:pointer;">
+            </div>
+            <div class="produto-container">
+              <h2 id="viewProduto" onclick="selecionarCampo('produto')" style="cursor:pointer;"></h2>
+              <img id="viewProdutoImg" onclick="selecionarCampo('foto')" style="display:none; max-width:92%; max-height:140px; object-fit:contain; margin-top:4px; border-radius:6px; cursor:pointer;">
+            </div>
+            <div class="preco-container" onclick="selecionarCampo('preco')" style="cursor:pointer;">
+                <div id="precoNormal" style="display:flex;justify-content:center;align-items:flex-start;">
+                  <div class="rs-preco">R$</div>
+                  <div class="parte-inteira" id="viewInteira">19</div>
+                  <div class="parte-decimal-grupo"><div class="virgula-centavos-linha"><span class="virgula">,</span><span class="centavos" id="viewCentavos">99</span></div><div class="traco-centavos"></div></div>
+                </div>
+                <div class="preco-porcentagem" id="precoPorc"><span class="porc-numero" id="viewPorcNumero">5</span><span class="porc-simbolo">%</span></div>
+                <div class="unidade" id="viewUnidade" onclick="event.stopPropagation(); selecionarCampo('unidade');">KG</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="painelAdmin" style="display:none; max-width:1100px; width:100%; background:#fff8e1; border:2px solid #FF9F00; padding:18px; border-radius:12px;">
+  <h3 style="color:#b77900;">🔑 PAINEL ADMIN - PEDIDOS PIX PENDENTES</h3>
+  <p style="font-size:13px;">Confira se o PIX caiu na sua conta antes de liberar.</p>
+  <div id="listaPedidos" style="display:flex; flex-direction:column; gap:10px; margin-top:12px;"><p>Carregando pedidos...</p></div>
+  <button onclick="carregarPedidos()" style="margin-top:10px; padding:10px 16px; border:0; border-radius:8px; background:#555; color:white; font-weight:bold; cursor:pointer;">ATUALIZAR LISTA</button>
+</div>
+<div class="fatias-section" id="fatiasSection" style="display:none">
+    <div class="fatiador-info" id="fatiadorInfo"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn-fatiar" onclick="gerarFatias()"> Regerar</button><button class="btn-print-fatias" onclick="baixarTodas()"> Baixar Todas</button></div>
+    <div class="fatias-grid" id="fatiasGrid"></div>
+</div>
+<div id="menuEtiqueta">
+  <div class="etiqueta-box">
+    <h3 style="text-align:center;">Etiqueta A4 - 4 Partes Individuais</h3>
+    <p style="text-align:center; font-size:13px; color:#666;">1 folha A4 dividida em 4 etiquetas</p>
+    <label>Texto do topo (vale para as 4)</label><input id="et_topo" value="OFERTA">
+    <label>Produto 1</label><input id="et1_nome" placeholder="Nome produto 1"><input id="et1_preco" placeholder="Preco 1 - ex: 9,99"><input id="et1_unidade" value="KG">
+    <label>Produto 2</label><input id="et2_nome" placeholder="Nome produto 2"><input id="et2_preco" placeholder="Preco 2"><input id="et2_unidade" value="KG">
+    <label>Produto 3</label><input id="et3_nome" placeholder="Nome produto 3"><input id="et3_preco" placeholder="Preco 3"><input id="et3_unidade" value="KG">
+    <label>Produto 4</label><input id="et4_nome" placeholder="Nome produto 4"><input id="et4_preco" placeholder="Preco 4"><input id="et4_unidade" value="KG">
+    <button onclick="gerarEtiquetas()" style="width:100%; background:#e31b23; color:white; padding:13px; border:none; border-radius:8px; font-weight:bold; margin-top:15px; cursor:pointer;">GERAR FOLHA DE ETIQUETAS</button>
+    <button onclick="fecharMenuEtiqueta()" style="width:100%;margin-top:8px;padding:10px;border:none;border-radius:8px;cursor:pointer;">Fechar</button>
+  </div>
+</div>
+<div id="folhaEtiquetas">
+  <div style="text-align:center; font-weight:bold; margin-bottom:12px;">Folha A4 - 4 Etiquetas</div>
+  <div class="folha-a4-etiqueta" id="folhaEtiquetaVisual">
+    <div class="quad-etiqueta"><div id="et_v1_topo" class="e-topo"></div><div id="et_v1_nome" class="e-nome"></div><div id="et_v1_preco" class="e-preco"></div><div id="et_v1_unidade" class="e-unidade"></div></div>
+    <div class="quad-etiqueta"><div id="et_v2_topo" class="e-topo"></div><div id="et_v2_nome" class="e-nome"></div><div id="et_v2_preco" class="e-preco"></div><div id="et_v2_unidade" class="e-unidade"></div></div>
+    <div class="quad-etiqueta"><div id="et_v3_topo" class="e-topo"></div><div id="et_v3_nome" class="e-nome"></div><div id="et_v3_preco" class="e-preco"></div><div id="et_v3_unidade" class="e-unidade"></div></div>
+    <div class="quad-etiqueta"><div id="et_v4_topo" class="e-topo"></div><div id="et_v4_nome" class="e-nome"></div><div id="et_v4_preco" class="e-preco"></div><div id="et_v4_unidade" class="e-unidade"></div></div>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:15px;">
+    <button class="btn-imprimir" onclick="imprimirEtiquetas()">IMPRIMIR / SALVAR FOLHA INTEIRA</button>
+    <button onclick="abrirMenuEtiqueta()" style="padding:13px 20px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Editar</button>
+    <button onclick="voltarEtiquetas()" style="padding:13px 20px; border:none; border-radius:6px; cursor:pointer;">Voltar</button>
+  </div>
+</div>
+<div id="folhaPanfleto">
+  <div style="text-align:center;font-weight:bold;margin-bottom:12px;">Panfleto A4 - 15 Produtos - 3 colunas x 5 linhas - Imprime a folha inteira</div>
+  <div class="panf-controles">
+    <span style="font-weight:bold; width:100%; text-align:center;">🔎 TAMANHO DO PANFLETO:</span>
+    <button onclick="ajustarPanfleto('nome',-2)" style="background:#555;color:white;">A- NOME</button>
+    <button onclick="ajustarPanfleto('nome',2)" style="background:#25D366;color:white;">A+ NOME</button>
+    <button onclick="ajustarPanfleto('preco',-2)" style="background:#555;color:white;">R$- PREÇO</button>
+    <button onclick="ajustarPanfleto('preco',2)" style="background:#25D366;color:white;">R$+ PREÇO</button>
+    <button onclick="ajustarPanfleto('foto',-5)" style="background:#555;color:white;">🖼️- FOTO</button>
+    <button onclick="ajustarPanfleto('foto',5)" style="background:#25D366;color:white;">🖼️+ FOTO</button>
+    <button onclick="resetarPanfleto()" style="background:white;border:1px solid #ccc;">VOLTAR NORMAL</button>
+  </div>
+  <div class="folha-a4-panfleto" id="panfletoVisual">
+    <div class="panf-topo"><img id="panf_logo_view" class="panf-logo"><span id="panf_topo_view">OFERTAS DA SEMANA</span></div>
+    <div class="panf-grid" id="panf_grid"></div>
+    <div class="panf-rodape" id="panf_rodape_view">📍 ENDEREÇO • 📱 WHATSAPP • ⏰ HORÁRIO</div>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:15px;">
+    <button class="btn-imprimir" onclick="imprimirPanfleto()">IMPRIMIR / SALVAR PANFLETO</button>
+    <button class="btn-salvar" onclick="salvarPanfletoAtual()" style="background:#8e44ad;">⭐ SALVAR ESTE PANFLETO</button>
+    <button onclick="abrirMenuPanfleto()" style="padding:13px 20px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Editar</button>
+    <button onclick="document.getElementById('folhaPanfleto').classList.remove('aberto'); document.getElementById('folhaPanfleto').style.display='none';" style="padding:13px 20px; border:none; border-radius:6px; cursor:pointer;">Voltar</button>
+  </div>
+  <div style="background:#f8f0ff; border:1px solid #d2b4de; border-radius:8px; padding:12px; margin-top:15px;">
+    <h3 style="font-size:16px;">⭐ MEUS PANFLETOS SALVOS</h3>
+    <p style="font-size:12px;color:#666;">Salvou uma vez, usa quantas vezes quiser. É só clicar em USAR.</p>
+    <div id="listaPanfletos" style="display:flex;flex-direction:column;gap:8px; margin-top:8px;"><p style="font-size:13px;color:#888;">Nenhum panfleto salvo ainda.</p></div>
+  </div>
+</div>
+<div id="menuPanfleto">
+  <div class="etiqueta-box">
+    <h3 style="text-align:center;">🛒 Panfleto - 15 Produtos - 3x5</h3>
+    <p style="text-align:center; font-size:13px; color:#666;">1 folha A4 com 15 ofertas - 3 por linha x 5 linhas</p>
+    <label>🖼️ LOGO DO MERCADO (aparece no topo)</label>
+    <input type="file" id="panf_logo" accept="image/*">
+    <button onclick="document.getElementById('panf_logo').value=''; document.getElementById('panf_logo_view').style.display='none'; document.getElementById('panf_logo_view').src=''; window.panfLogoAtual='';" style="width:100%;margin-top:4px;padding:8px;border:none;border-radius:6px;cursor:pointer;background:#e31b23;color:white;font-weight:bold;">X REMOVER LOGO</button>
+    <label>Título do panfleto</label><input id="panf_topo" value="OFERTAS DA SEMANA" placeholder="OFERTAS DA SEMANA">
+    <div id="panf_inputs"></div>
+    <label>📌 RODAPÉ ESTREITO (endereço, WhatsApp, horário)</label>
+    <input id="panf_rodape" value="📍 Rua Tabatinga, 355 - Jd. Buscardi - Matão - SP • ⏰ Seg a Sáb 7h às 20h" placeholder="Ex: Endereço • WhatsApp • Horário">
+  <br>
+<label>Cor do Topo:</label>
+<input type="color" id="panf_cor_topo" value="#e6007e">
+
+<label>Cor do Rodapé:</label>
+<input type="color" id="panf_cor_rodape" value="#1a1a1a">
+<label>Cor da Linha:</label>
+<input type="color" id="panf_cor_linha" value="#000000">
+<br>
+  <button onclick="gerarPanfleto()" style="width:100%;background:#e31b23;color:white;padding:13px;border:none;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer;">GERAR PANFLETO</button>
+    <button onclick="fecharMenuPanfleto()" style="width:100%;margin-top:8px;padding:10px;border:none;border-radius:8px;cursor:pointer;">Fechar</button>
+  </div>
+</div>
+<div id="telaPagamento">
+  <div class="pag-box">
+    <h2>Renovar Assinatura</h2>
+    <p style="font-size:14px; color:#555; margin:10px 0 16px;" id="pagTextoRenovar">Pague no PIX e peça liberação.</p>
+    <div style="background:#c1121f; color:white; padding:12px; border-radius:12px; margin-bottom:14px; border:2px 
+ #ffd700;">
+      <div style="font-size:20px; font-weight:900;">🎄 PROMOÇÃO DE NATAL 🎄</div>
+      <div style="font-size:14px; margin-top:4px;">Só em dezembro! Cartaz de Natal em 1 minuto!</div>
+    </div>
+    <div style="background:#f0f9ff; border:2px dashed #009EE3; border-radius:12px; padding:15px; margin-bottom:12px;">
+      <b>CHAVE PIX</b><br><span style="font-size:18px; font-weight:bold;">beniciolletras@gmail.com</span><br>
+      <button onclick="copiarPix()" style="margin-top:10px; background:#009EE3; color:white; border:0; padding:10px 16px; border-radius:8px; font-weight:bold; cursor:pointer;">COPIAR CHAVE PIX</button>
+    </div>
+    <div class="pag-plano" style="border-color:#c1121f;">
+      <b>🎄 Plano 30 dias - PROMOÇÃO DE NATAL</b><div class="pag-preco" style="color:#c1121f;">R$ 19,90</div>
+      <button onclick="pedirLiberacao(30, 19.90)" style="width:100%; background:#27ae60; color:white; padding:13px; border:none; border-radius:8px; font-weight:bold; margin-top:10px; cursor:pointer;">2 - JÁ PAGUEI, PEDIR LIBERAÇÃO 30 DIAS</button>
+    </div>
+    <div class="pag-plano promo" style="border-color:#c1121f;">
+      <b>🎄 Plano 90 dias - PROMOÇÃO DE NATAL</b><div class="pag-preco" style="color:#c1121f;">R$ 54,90</div>
+      <button onclick="pedirLiberacao(90, 54.90)" style="width:100%; background:#27ae60; color:white; padding:13px; border:none; border-radius:8px; font-weight:bold; margin-top:10px; cursor:pointer;">2 - JÁ PAGUEI, PEDIR LIBERAÇÃO 90 DIAS</button>
+    </div>
+    <p id="pagMsgAuto" style="font-size:13px; font-weight:bold; min-height:20px; color:#18743a;"></p>
+    <button onclick="fecharPagamento()" style="margin-top:10px; padding:10px 20px; border:none; border-radius:8px; cursor:pointer;">Voltar</button>
+  </div>
+</div>
+<script>
+const inputTopo=document.getElementById('txtTopo'),inputProduto=document.getElementById('txtProduto'),inputPreco=document.getElementById('txtPreco'),inputUnidade=document.getElementById('txtUnidade'),inputPorcentagem=document.getElementById('txtPorcentagem');
+const viewTopo=document.getElementById('viewTopo'),viewProduto=document.getElementById('viewProduto'),viewInteira=document.getElementById('viewInteira'),viewCentavos=document.getElementById('viewCentavos'),viewUnidade=document.getElementById('viewUnidade'),tamanhoPapel=document.getElementById('tamanhoPapel');
+let modoPorcentagem = false; let cartazesSalvos = []; let campoAtivo = 'produto';
+let tamanhosFonte = { topo: 52, produto: 60, precoInteira: 161, precoCentavos: 62, precoVirgula: 68, porcNumero: 161, porcSimbolo: 80, unidade: 32, topoImg: 60, produtoImg: 140 };
+let topoPersonalizado = false;
+const nomesCampo = { topo: 'TOPO', topoImg: 'IMG TOPO', produto: 'PRODUTO', foto: 'FOTO', preco: 'PREÇO', unidade: 'UNIDADE', porcentagem: 'PORCENTAGEM' };
+function selecionarCampo(nome){ campoAtivo = nome; let info = document.getElementById('campoAtivoInfo'); if(info) info.textContent = 'Campo: ' + (nomesCampo[nome] || nome.toUpperCase()); }
+inputTopo.addEventListener('focus', ()=>selecionarCampo('topo')); inputTopo.addEventListener('click', ()=>selecionarCampo('topo'));
+inputProduto.addEventListener('focus', ()=>selecionarCampo('produto')); inputProduto.addEventListener('click', ()=>selecionarCampo('produto'));
+inputPreco.addEventListener('focus', ()=>selecionarCampo('preco')); inputPreco.addEventListener('click', ()=>selecionarCampo('preco'));
+inputUnidade.addEventListener('focus', ()=>selecionarCampo('unidade')); inputUnidade.addEventListener('click', ()=>selecionarCampo('unidade'));
+inputPorcentagem.addEventListener('focus', ()=>selecionarCampo('porcentagem')); inputPorcentagem.addEventListener('click', ()=>selecionarCampo('porcentagem'));
+function aplicarTamanhosFonte(){ viewTopo.style.fontSize = tamanhosFonte.topo + 'px'; viewProduto.style.fontSize = tamanhosFonte.produto + 'px'; viewInteira.style.fontSize = tamanhosFonte.precoInteira + 'px'; viewCentavos.style.fontSize = tamanhosFonte.precoCentavos + 'px'; document.querySelector('.virgula').style.fontSize = tamanhosFonte.precoVirgula + 'px'; document.querySelector('.porc-numero').style.fontSize = tamanhosFonte.porcNumero + 'px'; document.querySelector('.porc-simbolo').style.fontSize = tamanhosFonte.porcSimbolo + 'px'; viewUnidade.style.fontSize = tamanhosFonte.unidade + 'px'; const imgTopo = document.getElementById('viewTopoImg'); const imgProd = document.getElementById('viewProdutoImg'); if(imgTopo) imgTopo.style.maxHeight = tamanhosFonte.topoImg + 'px'; if(imgProd) imgProd.style.maxHeight = tamanhosFonte.produtoImg + 'px'; }
+function mudarFonte(valor){ if(campoAtivo === 'topo'){ tamanhosFonte.topo = Math.max(10, tamanhosFonte.topo + valor); topoPersonalizado = true; } else if(campoAtivo === 'topoImg'){ tamanhosFonte.topoImg = Math.max(20, tamanhosFonte.topoImg + valor); } else if(campoAtivo === 'produto'){ tamanhosFonte.produto = Math.max(10, tamanhosFonte.produto + valor); } else if(campoAtivo === 'foto'){ tamanhosFonte.produtoImg = Math.max(20, tamanhosFonte.produtoImg + valor); } else if(campoAtivo === 'preco'){ tamanhosFonte.precoInteira = Math.max(20, tamanhosFonte.precoInteira + valor); tamanhosFonte.precoCentavos = Math.max(10, tamanhosFonte.precoCentavos + valor); tamanhosFonte.precoVirgula = Math.max(10, tamanhosFonte.precoVirgula + valor); } else if(campoAtivo === 'unidade'){ tamanhosFonte.unidade = Math.max(10, tamanhosFonte.unidade + valor); } else if(campoAtivo === 'porcentagem'){ tamanhosFonte.porcNumero = Math.max(20, tamanhosFonte.porcNumero + valor); tamanhosFonte.porcSimbolo = Math.max(10, tamanhosFonte.porcSimbolo + valor); } aplicarTamanhosFonte(); }
+function resetarFonte(){ tamanhosFonte = { topo: 52, produto: 60, precoInteira: 161, precoCentavos: 62, precoVirgula: 68, porcNumero: 161, porcSimbolo: 80, unidade: 32, topoImg: 60, produtoImg: 140 }; topoPersonalizado = false; aplicarTamanhosFonte(); sincronizarTudo(); }
+function atualizarModo(){ var p = (inputPorcentagem.value||'').trim().replace('%','').replace('-',''); var precoNormal = document.getElementById('precoNormal'); var precoPorc = document.getElementById('precoPorc'); var grupoPreco = document.getElementById('grupoPreco'); var btn = document.getElementById('btnTogglePorc'); if(modoPorcentagem){ precoNormal.style.display = 'none'; precoPorc.style.display = 'flex'; document.getElementById('viewPorcNumero').textContent = p || '0'; grupoPreco.style.opacity = '0.4'; btn.textContent = 'MODO PORCENTAGEM ATIVO: ' + (p || '...') + '%  (clique para fechar)'; btn.classList.add('ativo'); } else { precoNormal.style.display = 'flex'; precoPorc.style.display = 'none'; grupoPreco.style.opacity = '1'; btn.textContent = '+ USAR PORCENTAGEM %'; btn.classList.remove('ativo'); } }
+function sincronizarTudo(){ viewTopo.textContent = inputTopo.value; viewProduto.textContent = inputProduto.value; viewUnidade.textContent = inputUnidade.value; atualizarPreco(inputPreco.value); atualizarModo(); if(!topoPersonalizado){ const topo = inputTopo.value || ''; if(topo.length > 10) tamanhosFonte.topo = 38; else tamanhosFonte.topo = 52; } aplicarTamanhosFonte(); }
+function testarCartaz(){ inputTopo.value='OFERTA'; inputProduto.value='TOMATE'; inputPreco.value='9,99'; inputUnidade.value='KG'; modoPorcentagem=false; inputPorcentagem.value=''; resetarFonte(); sincronizarTudo(); }
+document.getElementById('btnTogglePorc').addEventListener('click', function(){ modoPorcentagem = !modoPorcentagem; var menu = document.getElementById('porcMenu'); if(modoPorcentagem){ menu.classList.add('aberto'); inputPorcentagem.focus(); } else { menu.classList.remove('aberto'); } sincronizarTudo(); });
+function removerPorcentagem(){ modoPorcentagem=false; inputPorcentagem.value=''; document.getElementById('porcMenu').classList.remove('aberto'); sincronizarTudo(); }
+inputTopo.addEventListener('input',sincronizarTudo); inputProduto.addEventListener('input',sincronizarTudo); inputUnidade.addEventListener('input',sincronizarTudo); inputPreco.addEventListener('input',sincronizarTudo); inputPorcentagem.addEventListener('input',sincronizarTudo);
+function atualizarPreco(v){v=(v||'').trim().replace('.',',');let p=v.split(',');if(p.length>1){viewInteira.textContent=p[0];let c=p[1];if(c.length==1)c+='0';viewCentavos.textContent=c.substring(0,2);}else{viewInteira.textContent=v||'0';viewCentavos.textContent='00';}}
+document.getElementById('imgTopo').addEventListener('change', function(e){ const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = function(ev){ const img = document.getElementById('viewTopoImg'); const txt = document.getElementById('viewTopo'); img.src = ev.target.result; img.style.display = 'block'; txt.style.display = 'none'; }; reader.readAsDataURL(file); });
+function removerImgTopo(){ document.getElementById('viewTopoImg').style.display = 'none'; document.getElementById('viewTopoImg').src = ''; document.getElementById('viewTopo').style.display = 'block'; document.getElementById('imgTopo').value = ''; sincronizarTudo(); }
+document.getElementById('txtTopo').addEventListener('input', function(){ if(this.value.trim() !== ''){ document.getElementById('viewTopoImg').style.display = 'none'; document.getElementById('viewTopo').style.display = 'block'; } });
+document.getElementById('imgProduto').addEventListener('change', function(e){ const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = function(ev){ const img = document.getElementById('viewProdutoImg'); img.src = ev.target.result; img.style.display = 'block'; }; reader.readAsDataURL(file); });
+function removerImgProduto(){ const img = document.getElementById('viewProdutoImg'); img.style.display = 'none'; img.src = ''; document.getElementById('imgProduto').value = ''; }
+function salvarCartazAtual(){ if(!podeImprimir()){abrirPagamento();return;} const nome = prompt("De um nome pra esse cartaz (ex: Tomate da semana):"); if(!nome) return; const dados = { nome: nome, topo: inputTopo.value, produto: inputProduto.value, preco: inputPreco.value, unidade: inputUnidade.value, porcentagem: inputPorcentagem.value, modoPorcentagem: modoPorcentagem, tamanhosFonte: tamanhosFonte, criadoEm: new Date().toLocaleDateString('pt-BR') }; cartazesSalvos = JSON.parse(localStorage.getItem('meusCartazes') || '[]'); cartazesSalvos.unshift(dados); localStorage.setItem('meusCartazes', JSON.stringify(cartazesSalvos)); listarCartazes(); alert("Cartaz salvo! ✅"); }
+function listarCartazes(){ cartazesSalvos = JSON.parse(localStorage.getItem('meusCartazes') || '[]'); const lista = document.getElementById('listaCartazes'); if(!lista) return; if(cartazesSalvos.length === 0){ lista.innerHTML = '<p style="font-size:13px;color:#888;">Nenhum cartaz salvo ainda.</p>'; return; } lista.innerHTML = cartazesSalvos.map((c, i) => `<div class="galeria-item"><div style="flex:1;"><b>${c.nome}</b><br><span style="font-size:12px;color:#555;">${c.topo} - ${c.produto} - ${c.modoPorcentagem ? c.porcentagem + '%' : 'R$ ' + c.preco} - ${c.unidade}</span><br><span style="font-size:11px;color:#999;">${c.criadoEm}</span></div><div style="display:flex;gap:5px;"><button onclick="usarCartaz(${i})" style="background:#27ae60;color:white;border:0;padding:8px 10px;border-radius:6px;font-weight:bold;cursor:pointer;">USAR</button><button onclick="excluirCartaz(${i})" style="background:#e31b23;color:white;border:0;padding:8px 10px;border-radius:6px;font-weight:bold;cursor:pointer;">X</button></div></div>`).join(''); }
+function usarCartaz(i){ const c = cartazesSalvos[i]; if(!c) return; inputTopo.value = c.topo || ''; inputProduto.value = c.produto || ''; inputPreco.value = c.preco || ''; inputUnidade.value = c.unidade || ''; inputPorcentagem.value = c.porcentagem || ''; modoPorcentagem = c.modoPorcentagem || false; if(c.tamanhosFonte){ tamanhosFonte = c.tamanhosFonte; topoPersonalizado = true; } if(modoPorcentagem) document.getElementById('porcMenu').classList.add('aberto'); else document.getElementById('porcMenu').classList.remove('aberto'); sincronizarTudo(); window.scrollTo({top:0, behavior:'smooth'}); alert("Cartaz carregado! Agora e so imprimir."); }
+function excluirCartaz(i){ if(!confirm("Excluir esse cartaz?")) return; cartazesSalvos.splice(i, 1); localStorage.setItem('meusCartazes', JSON.stringify(cartazesSalvos)); listarCartazes(); }
+setTimeout(listarCartazes, 500);
+function abrirPagamento(){ document.getElementById('telaPagamento').classList.add('aberto'); }
+function fecharPagamento(){ document.getElementById('telaPagamento').classList.remove('aberto'); }
+function podeImprimir(){ return window.assinaturaPodeImprimir===true; }
+async function esperarFontes(){ try{ if(document.fonts && document.fonts.ready){ await document.fonts.ready; await document.fonts.load('52px Anton'); } }catch(e){} await new Promise(r=>setTimeout(r,80)); }
+function abrirJanelaChrome(titulo){ var w = window.open('', '_blank'); if(!w || w.closed){ alert('O Chrome bloqueou a janela. Clique em Permitir pop-ups e tente de novo.'); return null; } w.document.write('<html><head><title>'+titulo+'</title></head><body style="margin:0;font-family:sans-serif;"><p style="padding:20px;text-align:center;">Gerando imagem... aguarde...</p></body></html>'); return w; }
+function barraImprimir(){ return `<div class="barra" style="padding:15px;text-align:center;background:#f0f0f0;position:sticky;top:0;z-index:99;"><button onclick="window.print()" style="padding:15px 25px;font-size:18px;font-weight:bold;border:0;border-radius:8px;cursor:pointer;background:#e31b23;color:white;margin:5px;">🖨️ IMPRIMIR AGORA</button><button onclick="window.close()" style="padding:15px 25px;font-size:18px;font-weight:bold;border:0;border-radius:8px;cursor:pointer;background:#555;color:white;margin:5px;">⬅ VOLTAR PARA O GERADOR</button></div><style>@media print{.barra{display:none!important}}</style><script>window.onafterprint=function(){setTimeout(()=>window.close(),500);}<\/script>`; }
+async function imprimirCartaz(){ if(!podeImprimir()){abrirPagamento();return;} sincronizarTudo(); var w = abrirJanelaChrome('Imprimir'); if(!w) return; try{ await esperarFontes(); const cartaz=document.getElementById('cartazVisual'); const canvas = await html2canvas(cartaz,{scale:3,useCORS:true,backgroundColor:'#fceea7',logging:false}); const dataUrl=canvas.toDataURL('image/png'); const tamanho=tamanhoPapel.value === 'A4-ETIQUETAS' ? 'A4' : tamanhoPapel.value; w.document.open(); w.document.write(`<html><head><title>Imprimir</title><style>@page{size:${tamanho} portrait;margin:0} body{margin:0} img{width:100%;height:100%;object-fit:fill;display:block} </style></head><body>${barraImprimir()}<img src="${dataUrl}"></body></html>`); w.document.close(); }catch(e){ w.close(); alert('Erro ao gerar: '+e.message); } }
+function imprimirFatias(){ if(!podeImprimir()){abrirPagamento();return;} if(!fatiasData || fatiasData.length===0){ alert('Clique em FATIAR AUTOMATICO primeiro!'); return; } var w = abrirJanelaChrome('Fatiadas'); if(!w) return; var imgs = fatiasData.map(function(f,i){ return '<div class="pagina"><img src="'+f.dataUrl+'"><div class="num">FOLHA '+(i+1)+' de '+fatiasData.length+'</div></div>'; }).join(''); w.document.open(); w.document.write(`<html><head><title>Fatiadas</title><style>@page{size:A4 portrait;margin:0} *{margin:0;padding:0;box-sizing:border-box} body{margin:0} .pagina{width:210mm;height:297mm;page-break-after:always;position:relative;overflow:hidden} .pagina:last-child{page-break-after:auto} .pagina img{width:210mm;height:297mm;object-fit:fill;display:block} .num{position:absolute;bottom:4mm;right:5mm;font-family:sans-serif;font-size:10px;color:#999} *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important} </style></head><body>${barraImprimir()}${imgs}</body></html>`); w.document.close(); }
+function configFatiamento(){ const t = tamanhoPapel.value; if(t==='A1') return {cols:2, rows:4, texto:'A1 = 2 colunas x 4 linhas = 8 folhas A4', orientacao:'vertical'}; if(t==='A2') return {cols:2, rows:2, texto:'A2 = 2 colunas x 2 linhas = 4 folhas A4', orientacao:'vertical'}; if(t==='A3') return {cols:2, rows:1, texto:'A3 = 2 folhas A4 na horizontal', orientacao:'horizontal'}; return {cols:1, rows:1, texto:'A4 = 1 folha', orientacao:'vertical'}; }
+let fatiasData=[];
+async function gerarFatias(){ if(!podeImprimir()){abrirPagamento();return;} sincronizarTudo(); const cfg = configFatiamento(); document.getElementById('fatiadorInfo').textContent = 'Gerando... aguarde'; try{ await esperarFontes(); const cartaz=document.getElementById('cartazVisual'); const cols=cfg.cols, rows=cfg.rows, qualidade=3; const canvas = await html2canvas(cartaz,{scale:qualidade,useCORS:true,backgroundColor:'#fceea7',logging:false}); document.getElementById('fatiadorInfo').textContent = cfg.texto; const W=canvas.width,H=canvas.height; const grid=document.getElementById('fatiasGrid');grid.innerHTML=''; if(cfg.orientacao==='horizontal') grid.style.gridTemplateColumns=`repeat(2,1fr)`; else grid.style.gridTemplateColumns=`repeat(${cols},1fr)`; fatiasData=[];let count=0; for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){ count++; let x0=Math.floor(c*W/cols), y0=Math.floor(r*H/rows); let x1=Math.floor((c+1)*W/cols), y1=Math.floor((r+1)*H/rows); let x = x0; let y = y0; let w = x1-x0; let h = y1-y0; let temp=document.createElement('canvas');temp.width=w;temp.height=h; let ctx=temp.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(canvas,x,y,w,h,0,0,w,h); let dataUrl=temp.toDataURL('image/png'); fatiasData.push({dataUrl,nome:`cartaz-${tamanhoPapel.value}-folha-${count}.png`}); let div=document.createElement('div');div.className='fatia'; let lbl=document.createElement('div');lbl.className='fatia-label';lbl.textContent=`FOLHA ${count}`; let img=document.createElement('img');img.src=dataUrl; let actions=document.createElement('div');actions.className='fatia-actions'; let btn=document.createElement('button');btn.textContent='Baixar'; btn.onclick=()=>{ if(!podeImprimir()){abrirPagamento();return;} const a=document.createElement('a');a.download=`cartaz-${tamanhoPapel.value}-folha-${count}.png`;a.href=dataUrl;a.click(); }; actions.appendChild(btn);div.appendChild(lbl);div.appendChild(img);div.appendChild(actions);grid.appendChild(div); }} document.getElementById('fatiasSection').style.display='block'; document.getElementById('btnPrintFatias').style.display='block'; }catch(e){ document.getElementById('fatiadorInfo').textContent='Erro ao fatiar: '+e.message; } }
+function baixarTodas(){ if(!podeImprimir()){abrirPagamento();return;} fatiasData.forEach((f,i)=>{setTimeout(()=>{const a=document.createElement('a');a.download=f.nome;a.href=f.dataUrl;a.click();},i*400);}); }
+function abrirMenuEtiqueta(){ document.getElementById('menuEtiqueta').classList.add('aberto'); document.getElementById('tamanhoPapel').value='A4-ETIQUETAS'; }
+function fecharMenuEtiqueta(){ document.getElementById('menuEtiqueta').classList.remove('aberto'); }
+function gerarEtiquetas(){ try{ var topo = document.getElementById('et_topo').value || 'OFERTA'; for(var i=1;i<=4;i++){ document.getElementById('et_v'+i+'_topo').innerText = topo; document.getElementById('et_v'+i+'_nome').innerText = document.getElementById('et'+i+'_nome').value || ''; var preco = document.getElementById('et'+i+'_preco').value || ''; var elPreco = document.getElementById('et_v'+i+'_preco'); if(preco){ elPreco.innerHTML = '<span class="e-rs">R$</span><span>'+preco+'</span>'; } else { elPreco.innerHTML = ''; } document.getElementById('et_v'+i+'_unidade').innerText = document.getElementById('et'+i+'_unidade').value || ''; } }catch(e){ alert('Erro na etiqueta: ' + e.message); } fecharMenuEtiqueta(); var folha = document.getElementById('folhaEtiquetas'); if(folha){ folha.classList.add('aberto'); folha.style.display = 'block'; setTimeout(function(){ folha.scrollIntoView({behavior:'smooth'}); }, 150); } }
+function voltarEtiquetas(){ document.getElementById('folhaEtiquetas').classList.remove('aberto'); document.getElementById('folhaEtiquetas').style.display='none'; }
+async function imprimirEtiquetas(){ if(!podeImprimir()){abrirPagamento();return;} var w = abrirJanelaChrome('Etiquetas A4'); if(!w) return; try{ await esperarFontes(); var folha = document.getElementById('folhaEtiquetaVisual'); var canvas = await html2canvas(folha,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false}); var dataUrl = canvas.toDataURL('image/png'); w.document.open(); w.document.write(`<html><head><title>Etiquetas A4</title><style>@page{size:A4 portrait;margin:0} body{margin:0} img{width:210mm;height:297mm;object-fit:fill;display:block} </style></head><body>${barraImprimir()}<img src="${dataUrl}"></body></html>`); w.document.close(); }catch(e){ w.close(); alert('Erro: '+e.message); } }
+// ===== PANFLETO 15 PRODUTOS - 3 COLUNAS x 5 LINHAS =====
+let tamanhoPanf = { nome: 17, preco: 30, foto: 55 };
+window.panfFotosAtuais = Array(15).fill('');
+window.panfLogoAtual = '';
+function comprimirImagem(dataUrl){
+  return new Promise((resolve)=>{
+    let img = new Image();
+    img.onload = ()=>{
+      let max = 500;
+      let w = img.width, h = img.height;
+      if(w > max){ h = Math.round(h*max/w); w = max; }
+      let c = document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      try{ resolve(c.toDataURL('image/jpeg',0.70)); }catch(e){ resolve(dataUrl); }
+    };
+    img.onerror = ()=> resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+function lerArquivoPanf(file){
+  return new Promise((resolve)=>{
+    let r = new FileReader();
+    r.onload = async e=>{ resolve(await comprimirImagem(e.target.result)); };
+    r.onerror = ()=> resolve('');
+    r.readAsDataURL(file);
+  });
+}
+function ajustarPanfleto(tipo, valor){
+  if(tipo==='nome') tamanhoPanf.nome = Math.max(10, tamanhoPanf.nome + valor);
+  if(tipo==='preco') tamanhoPanf.preco = Math.max(14, tamanhoPanf.preco + valor);
+  if(tipo==='foto') tamanhoPanf.foto = Math.max(30, tamanhoPanf.foto + valor);
+  aplicarTamanhoPanf();
+}
+function resetarPanfleto(){ tamanhoPanf = { nome: 17, preco: 30, foto: 55 }; aplicarTamanhoPanf(); }
+function aplicarTamanhoPanf(){
+  document.querySelectorAll('.panf-nome').forEach(e => e.style.fontSize = tamanhoPanf.nome + 'px');
+  document.querySelectorAll('.panf-preco').forEach(e => e.style.fontSize = tamanhoPanf.preco + 'px');
+  document.querySelectorAll('.panf-item img').forEach(e => e.style.maxHeight = tamanhoPanf.foto + 'px');
+}
+function abrirMenuPanfleto(){
+  let box = document.getElementById('panf_inputs');
+  if(box.innerHTML === ''){
+    for(let i=1;i<=15;i++){
+      box.innerHTML += `<div style="background:#f8f9fa; border:1px solid #ddd; border-radius:8px; padding:10px; margin-bottom:10px;"><b style="font-size:16px;">Produto ${i}</b><label>Nome</label><input id="panf${i}_nome" placeholder="Ex: TOMATE"><label>Preço</label><input id="panf${i}_preco" placeholder="Ex: 9,99"><label>Unidade</label><input id="panf${i}_unidade" value="KG"><label>📸 FOTO DO PRODUTO ${i}</label><input type="file" id="panf${i}_foto" accept="image/*" style="background:white; padding:10px; border:2px #2980b9;"></div>`;
+    }
+  }
+  document.getElementById('menuPanfleto').classList.add('aberto');
+  document.getElementById('menuPanfleto').style.display='flex';
+}
+function fecharMenuPanfleto(){ document.getElementById('menuPanfleto').classList.remove('aberto'); document.getElementById('menuPanfleto').style.display='none'; }
+async function gerarPanfleto(fotosParaRestaurar, logoParaRestaurar)
+
+{
+const corTopo = document.getElementById('panf_cor_topo').value;
+const corRodape = document.getElementById('panf_cor_rodape').value;
+const corLinha = document.getElementById('panf_cor_linha').value;
+document.getElementById('panf_topo_view').style.background = corTopo;
+document.getElementById('panf_topo_view').style.background = corTopo;
+document.getElementById('panf_topo_view').parentElement.style.background = corTopo;
+document.getElementById('panf_rodape_view').style.background = corRodape;
+ document.getElementById('panf_topo_view').innerText = document.getElementById('panf_topo').value || 'OFERTAS DA SEMANA';
+  let grid = document.getElementById('panf_grid'); grid.innerHTML='';
+  if(fotosParaRestaurar){ window.panfFotosAtuais = fotosParaRestaurar.slice(); }
+  if(logoParaRestaurar !== undefined && logoParaRestaurar !== null){ window.panfLogoAtual = logoParaRestaurar; }
+  for(let i=1;i<=15;i++){
+    let nome = document.getElementById('panf'+i+'_nome').value || '';
+    let preco = document.getElementById('panf'+i+'_preco').value || '';
+    let un = document.getElementById('panf'+i+'_unidade').value || '';
+    let fileInput = document.getElementById('panf'+i+'_foto');
+    let file = fileInput ? fileInput.files[0] : null;
+    let div = document.createElement('div'); div.className='panf-item';
+div.style.borderColor = corLinha;
+    div.innerHTML = `<img id="panf_img${i}" style="display:none; max-height:${tamanhoPanf.foto}px; max-width:90%; object-fit:contain; border-radius:6px;"><div class="panf-nome" style="font-size:${tamanhoPanf.nome}px;">${nome}</div><div class="panf-preco" style="font-size:${tamanhoPanf.preco}px;">${preco ? 'R$ '+preco : ''}</div><div class="panf-unidade">${un}</div>`;
+    grid.appendChild(div);
+    if(file){
+      let data = await lerArquivoPanf(file);
+      window.panfFotosAtuais[i-1] = data;
+      let im = document.getElementById('panf_img'+i); if(im && data){ im.src=data; im.style.display='block'; }
+    } else if(window.panfFotosAtuais[i-1]){
+      let im = document.getElementById('panf_img'+i); if(im){ im.src=window.panfFotosAtuais[i-1]; im.style.display='block'; }
+    }
+  }
+  let logoView = document.getElementById('panf_logo_view');
+  let logoFile = document.getElementById('panf_logo').files[0];
+  if(logoFile){
+    let d = await lerArquivoPanf(logoFile);
+    window.panfLogoAtual = d;
+    logoView.src = d; logoView.style.display='block';
+  } else if(window.panfLogoAtual){
+    logoView.src = window.panfLogoAtual; logoView.style.display='block';
+  } else {
+    logoView.style.display='none'; logoView.src='';
+  }
+  document.getElementById('panf_rodape_view').innerText = document.getElementById('panf_rodape').value || '';
+  fecharMenuPanfleto();
+  let folhaP = document.getElementById('folhaPanfleto');
+  folhaP.classList.add('aberto'); folhaP.style.display='block';
+  setTimeout(()=> folhaP.scrollIntoView({behavior:'smooth'}), 150);
+}
+async function imprimirPanfleto(){
+  if(!podeImprimir()){abrirPagamento();return;}
+  var w = abrirJanelaChrome('Panfleto'); if(!w) return;
+  try{
+    await esperarFontes();
+    var canvas = await html2canvas(document.getElementById('panfletoVisual'),{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+    var dataUrl = canvas.toDataURL('image/png');
+    w.document.open();
+    w.document.write(`<html><head><title>Panfleto</title><style>@page{size:A4 portrait;margin:0} body{margin:0} img{width:210mm;height:297mm;object-fit:fill;display:block}</style></head><body>${barraImprimir()}<img src="${dataUrl}"></body></html>`);
+    w.document.close();
+  }catch(e){ w.close(); alert('Erro: '+e.message); }
+}
+// ===== SALVAR PANFLETO - AGORA NO FIREBASE =====
+async function salvarPanfletoAtual(){
+  let nome = prompt("Dê um nome pra esse panfleto (ex: Ofertas CAROL semana):");
+  if(!nome) return;
+  let user = window.authFirebase ? window.authFirebase.currentUser : null;
+  if(!user){ alert("Faça login primeiro."); return; }
+  let produtos = [];
+  for(let i=1;i<=15;i++){
+    let elNome = document.getElementById('panf'+i+'_nome');
+    let nomeP = '', precoP = '', unP = '';
+    if(elNome){
+      nomeP = elNome.value || '';
+      precoP = document.getElementById('panf'+i+'_preco').value || '';
+      unP = document.getElementById('panf'+i+'_unidade').value || '';
+    }
+    let foto = window.panfFotosAtuais[i-1] || '';
+    let imgEl = document.getElementById('panf_img'+i);
+    if(imgEl && imgEl.src && imgEl.style.display !== 'none' && imgEl.src.indexOf('data:')===0){ foto = imgEl.src; }
+    produtos.push({ nome: nomeP, preco: precoP, un: unP, foto: foto });
+  }
+  let dados = {
+    uid: user.uid,
+    nome: nome,
+    topo: document.getElementById('panf_topo') ? document.getElementById('panf_topo').value : document.getElementById('panf_topo_view').innerText,
+    rodape: document.getElementById('panf_rodape') ? document.getElementById('panf_rodape').value : document.getElementById('panf_rodape_view').innerText,
+    produtos: produtos,
+    logo: window.panfLogoAtual || '',
+    tamanhoPanf: tamanhoPanf,
+    criadoEm: new Date().toLocaleDateString('pt-BR'),
+    criadoEmTs: window.fb.serverTimestamp()
+  };
+  try{
+    await window.fb.addDoc(window.fb.collection(window.db, "panfletos"), dados);
+    listarPanfletos();
+    alert("Panfleto salvo no FIREBASE! ✅ Agora abre em qualquer navegador.");
+  }catch(e){
+    alert("Erro ao salvar no Firebase: " + e.message);
+  }
+}
+async function listarPanfletos(){
+  let lista = document.getElementById('listaPanfletos');
+  if(!lista) return;
+  let user = window.authFirebase ? window.authFirebase.currentUser : null;
+  if(!user){
+    lista.innerHTML = '<p style="font-size:13px;color:#888;">Faça login para ver seus panfletos.</p>';
+    return;
+  }
+  try{
+    let q = window.fb.query(window.fb.collection(window.db, "panfletos"), window.fb.where("uid","==",user.uid));
+    let snap = await window.fb.getDocs(q);
+    if(snap.empty){
+      lista.innerHTML = '<p style="font-size:13px;color:#888;">Nenhum panfleto salvo ainda.</p>';
+      return;
+    }
+    let html = '';
+    snap.forEach(docSnap => {
+      let p = docSnap.data();
+      let id = docSnap.id;
+      html += `<div class="galeria-item"><div style="flex:1;"><b>${p.nome}</b><br><span style="font-size:12px;color:#555;">${p.topo} - ${p.produtos.filter(x=>x.nome).length} produtos</span><br><span style="font-size:11px;color:#999;">${p.criadoEm || ''}</span></div><div style="display:flex;gap:5px;"><button onclick="usarPanfletoSalvo('${id}')" style="background:#27ae60;color:white;border:0;padding:8px 10px;border-radius:6px;font-weight:bold;cursor:pointer;">USAR</button><button onclick="excluirPanfleto('${id}')" style="background:#e31b23;color:white;border:0;padding:8px 10px;border-radius:6px;font-weight:bold;cursor:pointer;">X</button></div></div>`;
+    });
+    lista.innerHTML = html;
+  }catch(e){
+    lista.innerHTML = 'Erro ao carregar: ' + e.message;
+  }
+}
+async function usarPanfletoSalvo(id){
+  try{
+    let snap = await window.fb.getDoc(window.fb.doc(window.db, "panfletos", id));
+    if(!snap.exists()) return;
+    let p = snap.data();
+    abrirMenuPanfleto();
+    setTimeout(async ()=>{
+      document.getElementById('panf_topo').value = p.topo || '';
+      document.getElementById('panf_rodape').value = p.rodape || '';
+      if(p.tamanhoPanf) tamanhoPanf = p.tamanhoPanf;
+      let fotos = [];
+      for(let k=1;k<=15;k++){
+        let prod = p.produtos[k-1] || { nome:'', preco:'', un:'KG', foto:'' };
+        document.getElementById('panf'+k+'_nome').value = prod.nome || '';
+        document.getElementById('panf'+k+'_preco').value = prod.preco || '';
+        document.getElementById('panf'+k+'_unidade').value = prod.un || 'KG';
+        let f = document.getElementById('panf'+k+'_foto'); if(f) f.value='';
+        fotos.push(prod.foto || '');
+      }
+      document.getElementById('panf_logo').value='';
+      await gerarPanfleto(fotos, p.logo || '');
+      alert("Panfleto carregado DO FIREBASE COM AS FOTOS! ✅ Já pode imprimir.");
+    }, 100);
+  }catch(e){ alert("Erro ao carregar: " + e.message); }
+}
+async function excluirPanfleto(id){
+  if(!confirm("Excluir esse panfleto?")) return;
+  try{
+    await window.fb.deleteDoc(window.fb.doc(window.db, "panfletos", id));
+    listarPanfletos();
+  }catch(e){ alert("Erro: " + e.message); }
+}
+setTimeout(()=>{ if(window.authFirebase && window.authFirebase.currentUser) listarPanfletos(); }, 1000);
+atualizarPreco(inputPreco.value);
+var btnSuporteEl = document.getElementById("btnSuporte");
+if(btnSuporteEl){ btnSuporteEl.addEventListener("click", function(){ var numero = atob("NTUxNjk5MTg2NTE0MA=="); var msg = encodeURIComponent("Olá, preciso de ajuda no Gerador de Cartazes!"); window.open("https://wa.me/" + numero + "?text=" + msg, "_blank"); }); }
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp, updateDoc, Timestamp, collection, query, where, orderBy, getDocs, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = { apiKey: "AIzaSyABYZQDrWC5yM3pm2c5p0SEIV0nzmbTM5Y", authDomain: "project-b37815bb-647e-4033-a8a.firebaseapp.com", projectId: "project-b37815bb-647e-4033-a8a", storageBucket: "project-b37815bb-647e-4033-a8a.firebasestorage.app", messagingSenderId: "933395450448", appId: "1:933395450448:web:956ee892a8bd8882615f55" };
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+window.db = db;
+window.authFirebase = auth;
+window.fb = { collection, doc, setDoc, getDoc, getDocs, query, where, orderBy, addDoc, deleteDoc, serverTimestamp };
+await setPersistence(auth, browserLocalPersistence);
+let cadastroEmAndamento = false;
+let dadosUsuarioAtual = null;
+const emailField = document.getElementById("authEmail"), passwordField = document.getElementById("authPassword"), message = document.getElementById("authMessage"), loginScreen = document.getElementById("loginScreen"), appContainer = document.getElementById("appContainer");
+window.entrarCapa = async function(){ document.getElementById('capa').style.display='none'; try{ await signOut(auth); }catch(e){} document.getElementById('loginScreen').style.display='block'; document.getElementById('appContainer').style.display='none'; document.getElementById('painelAdmin').style.display='none'; window.assinaturaPodeImprimir = false; };
+function showMessage(t,e=true){message.textContent=t;message.style.color=e?"#b51218":"#18743a";}
+function credentials(){const e=emailField.value.trim(),p=passwordField.value;if(!e||!e.includes("@")){showMessage("Informe e-mail valido.");return null;}if(!p||p.length<6){showMessage("Senha minimo 6.");return null;}return{email:e,password:p};}
+document.getElementById("registerButton").addEventListener("click", async()=>{const d=credentials();if(!d)return;cadastroEmAndamento=true;try{const r=await createUserWithEmailAndPassword(auth,d.email,d.password);await setDoc(doc(db,"usuarios",r.user.uid),{email:r.user.email,tipo: r.user.email==="beniciolletras@gmail.com" ? "admin" : "usuario",ativo:true,pago:false,plano:null,assinaturaAte:null,criadoEm:serverTimestamp()});showMessage("Conta criada! Entre agora.",false);}catch(e){showMessage(e.message);}finally{if(auth.currentUser)try{await signOut(auth);}catch(e){}cadastroEmAndamento=false;}});
+document.getElementById("googleButton").addEventListener("click", async()=>{ try{ const provider = new GoogleAuthProvider(); const r = await signInWithPopup(auth, provider); const snapG = await getDoc(doc(db,"usuarios",r.user.uid)); if(!snapG.exists()){ await setDoc(doc(db,"usuarios",r.user.uid),{email:r.user.email,tipo: r.user.email==="beniciolletras@gmail.com" ? "admin" : "usuario",ativo:true,pago:false,plano:null,assinaturaAte:null,criadoEm:serverTimestamp()}); } }catch(e){ showMessage("Erro no Google: "+e.message); } });
+document.getElementById("loginButton").addEventListener("click", async()=>{const d=credentials();if(!d)return;try{await signInWithEmailAndPassword(auth,d.email,d.password);}catch(e){showMessage("E-mail ou senha incorretos.");}});
+document.getElementById("resetButton").addEventListener("click", async()=>{const e=emailField.value.trim();if(!e){showMessage("Digite e-mail.");return;}try{await sendPasswordResetEmail(auth,e);showMessage("Link enviado se e-mail existir.",false);}catch(e){showMessage("Erro.");}});
+document.getElementById("logoutButton").addEventListener("click", async()=>{ document.getElementById("fatiasSection").style.display="none"; document.getElementById("btnPrintFatias").style.display="none"; document.getElementById("fatiasGrid").innerHTML=""; document.getElementById("folhaEtiquetas").classList.remove("aberto"); document.getElementById("painelAdmin").style.display="none"; try{await signOut(auth);}catch(e){} });
+window.copiarPix = function(){ navigator.clipboard.writeText("beniciolletras@gmail.com"); alert("Chave PIX copiada!"); };
+window.pedirLiberacao = async function(dias, valor){ const user = auth.currentUser; if(!user){ alert("Faça login primeiro."); return; } if(!confirm("Você já pagou R$ " + valor + " no PIX beniciolletras@gmail.com?")) return; try{ await setDoc(doc(db,"pedidos", user.uid + "_" + Date.now()), { uid: user.uid, email: user.email, dias: dias, valor: valor, status: "pendente", criadoEm: serverTimestamp() }); document.getElementById("pagMsgAuto").textContent = "Pedido enviado! Aguarde o admin liberar."; alert("Pedido enviado! Aguarde o Benicio liberar."); fecharPagamento(); }catch(e){ alert("Erro: " + e.message); } };
+window.carregarPedidos = async function(){ const lista = document.getElementById("listaPedidos"); try{ const q = query(collection(db,"pedidos"), where("status","==","pendente")); const snap = await getDocs(q); if(snap.empty){ lista.innerHTML = "<p>Nenhum pedido pendente. ✅</p>"; return; } lista.innerHTML = ""; snap.forEach(d => { const p = d.data(); const div = document.createElement("div"); div.style.cssText = "background:white; border:1px solid #ddd; border-radius:8px; padding:12px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;"; div.innerHTML = "<div><b>" + p.email + "</b><br>Plano: " + p.dias + " dias - R$ " + p.valor + "</div>"; const btnLib = document.createElement("button"); btnLib.textContent = "LIBERAR " + p.dias + " DIAS"; btnLib.style.cssText = "background:#27ae60; color:white; border:0; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;"; btnLib.onclick = () => liberarPedido(d.id, p); const btnRec = document.createElement("button"); btnRec.textContent = "RECUSAR"; btnRec.style.cssText = "background:#e31b23; color:white; border:0; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;"; btnRec.onclick = async () => { await updateDoc(doc(db,"pedidos",d.id),{status:"recusado"}); carregarPedidos(); }; div.appendChild(btnLib); div.appendChild(btnRec); lista.appendChild(div); }); }catch(e){ lista.innerHTML = "Erro: " + e.message; } };
+window.liberarPedido = async function(pedidoId, p){ if(!confirm("Confirma que o PIX de R$ " + p.valor + " de " + p.email + " caiu?")) return; try{ const refUser = doc(db,"usuarios", p.uid); const snapUser = await getDoc(refUser); let base = new Date(); if(snapUser.exists() && snapUser.data().assinaturaAte && snapUser.data().assinaturaAte.toDate() > new Date()){ base = snapUser.data().assinaturaAte.toDate(); } base.setDate(base.getDate() + p.dias); await updateDoc(refUser, { pago:true, plano: p.dias + " dias", assinaturaAte: Timestamp.fromDate(base), ativo:true }); await updateDoc(doc(db,"pedidos",pedidoId), { status:"liberado", liberadoEm: serverTimestamp() }); alert("Liberado! " + p.email + " por " + p.dias + " dias."); carregarPedidos(); }catch(e){ alert("Erro: " + e.message); } };
+loginScreen.style.display="block";appContainer.style.display="none";
+onAuthStateChanged(auth, async user=>{
+if(cadastroEmAndamento){loginScreen.style.display="block";appContainer.style.display="none";return;}
+if(!user){ loginScreen.style.display="block"; appContainer.style.display="none"; document.getElementById("fatiasSection").style.display="none"; document.getElementById("painelAdmin").style.display="none"; return; }
+try{
+let snap=await getDoc(doc(db,"usuarios",user.uid));
+if(!snap.exists()){ await setDoc(doc(db,"usuarios",user.uid),{email:user.email,tipo: user.email==="beniciolletras@gmail.com" ? "admin" : "usuario",ativo:true,pago:false,plano:null,assinaturaAte:null,criadoEm:serverTimestamp()}); snap=await getDoc(doc(db,"usuarios",user.uid)); }
+else if(snap.data().ativo!==true){ try{ await updateDoc(doc(db,"usuarios",user.uid),{ativo:true}); snap=await getDoc(doc(db,"usuarios",user.uid)); }catch(e){} }
+let dados=snap.data(); dadosUsuarioAtual = dados;
+if(user.email==="beniciolletras@gmail.com" && dados.tipo!=="admin"){ try{ await updateDoc(doc(db,"usuarios",user.uid),{tipo:"admin", ativo:true, pago:true}); dados.tipo="admin"; }catch(e){} }
+if(!dados || dados.ativo!==true){ await signOut(auth); showMessage("Conta nao liberada."); return; }
+window.assinaturaPodeImprimir=dados.tipo==="admin"||(dados.pago===true&&dados.assinaturaAte&&dados.assinaturaAte.toDate&&dados.assinaturaAte.toDate()>new Date());
+const elContador = document.getElementById("contadorDias"); const btnRenovar = document.getElementById("btnRenovar");
+if(dados.tipo==="admin"){ elContador.textContent = "Acesso ADMIN - sem vencimento"; btnRenovar.style.display = "none"; document.getElementById("painelAdmin").style.display = "block"; carregarPedidos(); }
+else if(dados.assinaturaAte && dados.assinaturaAte.toDate){ document.getElementById("painelAdmin").style.display = "none"; const fim = dados.assinaturaAte.toDate(); const hoje = new Date(); const dias = Math.ceil((fim - hoje) / (1000*60*60*24)); if(dias < 0){ elContador.textContent = "Assinatura vencida"; btnRenovar.style.display = "inline-block"; } else if(dias === 0){ elContador.textContent = "Vence HOJE!"; btnRenovar.style.display = "inline-block"; } else if(dias === 1){ elContador.textContent = "Falta 1 dia - vence amanha"; btnRenovar.style.display = "inline-block"; } else { elContador.textContent = `Faltam ${dias} dias - vence em ${fim.toLocaleDateString('pt-BR')}`; btnRenovar.style.display = "inline-block"; } }
+else { document.getElementById("painelAdmin").style.display = "none"; elContador.textContent = "Sem assinatura ativa - clique em RENOVAR"; btnRenovar.style.display = "inline-block"; }
+loginScreen.style.display="none";appContainer.style.display="flex";
+if(window.listarPanfletos) listarPanfletos();
+}catch(e){await signOut(auth);loginScreen.style.display="block";appContainer.style.display="none";}
+});
+</script>
+</body>
+</html>
