@@ -45,10 +45,10 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; 
 #campoAtivoInfo { font-size:13px; color:#555; text-align:center; font-weight:bold; }
 .preview-container { flex: 1; display: flex; justify-content: center; align-items: center; background: #e9ecef; padding: 20px; border-radius: 8px; overflow: hidden; }
 .cartaz { width: 340px; height: 480px; background: #fceea7; border: 5px solid #d9534f; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,.2); }
-.faixa-topo { width: 100%; background: #e31b23; padding: 9px 0; text-align: center; border-bottom: 4px solid #b51218; min-height: 71px; display:flex; justify-content:center; align-items:center; flex: 0 0 auto; }
-.faixa-topo h1 { font-family: 'Anton', sans-serif; color: yellow; font-size: 52px; letter-spacing: 5px; text-transform: uppercase; line-height: 1; word-break: break-word; }
+.faixa-topo { width: 100%; background: #e31b23; padding: 4px 0; text-align: center; border-bottom: 4px solid #b51218; min-height: 71px; display:flex; justify-content:center; align-items:center; flex: 0 0 auto; }
+.faixa-topo h1 { font-family: 'Anton', sans-serif; color: yellow; font-size: 50px; letter-spacing: 5px; text-transform: uppercase; line-height: 1; word-break: break-word; }
 .produto-container { width: 100%; padding: 4px 8px; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 0; overflow: hidden; }
-.produto-container h2 { font-family: 'Anton', sans-serif; color: #1a1a1a; font-size: 60px; line-height: 1.05; text-transform: uppercase; word-break: break-word; }
+.produto-container h2 { font-family: 'Anton', sans-serif; color: #1a1a1a; font-size: 60px; line-height: 1.05; text-transform: uppercase; word-break: break-word; margin-top: -65px; }
 .preco-container { width: 100%; text-align: center; padding-bottom: 32px; padding-top: 6px; position: relative; display: flex; justify-content: center; align-items: flex-start; margin-top: 0; flex: 0 0 auto; }
 .rs-preco { font-family: 'Anton', sans-serif; color: #e31b23; font-size: 38px; line-height: 1; font-weight: bold; margin-top: 58px; margin-right: 6px; }
 .parte-inteira { font-family: 'Anton', sans-serif; color: #e31b23; font-size: 161px; line-height: .8; font-weight: bold; }
@@ -63,7 +63,7 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; 
 .preco-porcentagem .porc-simbolo { font-family:'Anton',sans-serif; color:#e31b23; font-size:80px; line-height:1; margin-top:10px; margin-left:4px; font-weight: bold; }
 .fatias-section { max-width: 1100px; width: 100%; background: white; padding: 22px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.1); }
 .fatiador-info { background:#eaf6ff; padding:12px; border-radius:8px; font-weight:bold; margin-bottom:12px; text-align:center; }
-.fatias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.fatias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 12px; }
 .fatia { border: 1px solid #ddd; position: relative; background: white; border-radius: 8px; overflow: hidden; }
 .fatia img { width: 100%; display: block; }
 .fatia-label { position: absolute; top: 8px; left: 8px; background: #111; color: white; font-size: 11px; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
@@ -219,8 +219,7 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; 
         <button class="btn-etiqueta" onclick="abrirMenuEtiqueta()">ETIQUETA - A4 EM 4 PARTES</button>
         <button class="btn-etiqueta" onclick="abrirMenuPanfleto()" style="background:#27ae60;">🛒 PANFLETO - 15 PRODUTOS - 3x5</button>
         <button class="btn-print-fatias" id="btnPrintFatias" style="display:none" onclick="imprimirFatias()">IMPRIMIR FATIADAS</button>
-        <button type="button" onclick="testarCartaz()" style="background:#555;color:white;border:0;padding:12px;border-radius:6px;cursor:pointer;font-weight:bold;">TESTAR: PREENCHER EXEMPLO</button>
-        <div class="galeria-box">
+<div style="display:flex;gap:8px;align-items:center;background:#f0f0f0;padding:6px 8px;border-radius:6px;margin-bottom:8px;font-size:12px"><button onclick="gerarExemplo()" style="background:#28a745;color:white;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;cursor:pointer;white-space:nowrap">GERAR EXEMPLO</button><label style="display:flex;align-items:center;gap:4px">Topo: <input type="color" id="corTopoCartaz" value="#ff0000" style="width:28px;height:22px;padding:0;border:none" onchange="document.getElementById('cartazVisual').querySelector('.faixa-topo').style.background=this.value"></label><label style="display:flex;align-items:center;gap:4px">Borda: <input type="color" id="corBordaCartaz" value="#ff0000" style="width:28px;height:22px;padding:0;border:none" onchange="document.getElementById('cartazVisual').style.border='6px solid '+this.value"></label></div><div class="galeria-box">
           <h3 style="font-size:16px;">⭐ MEUS CARTAZES SALVOS</h3>
           <p style="font-size:12px;color:#666;margin:0;">Salvou uma vez, usa quantas vezes quiser. É só clicar em USAR.</p>
           <div id="listaCartazes" style="display:flex;flex-direction:column;gap:8px;"><p style="font-size:13px;color:#888;">Nenhum cartaz salvo ainda.</p></div>
